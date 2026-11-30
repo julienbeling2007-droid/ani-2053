@@ -6,12 +6,12 @@ int main() {
     std::cin.tie(nullptr);
 
     std::string kw;
-    std::cin >> kw; // INTERVALLE
+    std::cin >> kw;  // INTERVALLE
     long long I;
     std::cin >> I;
 
     std::string kw2;
-    std::cin >> kw2; // DOCUMENT
+    std::cin >> kw2;  // DOCUMENT
     std::string chemin;
     std::cin >> chemin;
 
