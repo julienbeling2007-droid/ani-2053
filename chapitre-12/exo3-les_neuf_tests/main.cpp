@@ -193,5 +193,4 @@ int main() {
     else for (const auto& a : angleMort) std::cout << ' ' << a;
     std::cout << '\n';
 
-    return 0;
-}
+    return 0;}
