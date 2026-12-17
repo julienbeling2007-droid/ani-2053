@@ -1,0 +1,89 @@
+commit du jour:
+git log -1 --format=%h= 6fb634fcd
+minutes: 
+fichier de projet: gemcrush.jenga  
+bibliotheque :from Jenga import *
+from jengaconfig import *
+from Jenga.Core.Api import androidallowrotation
+import os
+import shutil
+import subprocess
+dependances: "NKEvent", "NKWindow", "NKCanvas", "NKImage", "NKFont", "NKGlad", "NKLogger",
+         "NKMath", "NKTime", "NKStream", "NKGui", "NKFileSystem", "NKSerialization",
+         "NKContainers", "NKMemory", "NKCore", "NKPlatform", "NKThreading", "NKAudio", "NKMedia"],
+         
+         main: ici c'est le fichier de demarrae du projet et voici ses dependances: #include "NKWindow/NKWindow.h"
+         #include "NKWindow/NKMain.h"
+         #include "NKWindow/Core/NkWindowConfig.h"
+         #include "NKWindow/Core/NkWESystem.h"
+         #include "NKEvent/NkWindowEvent.h"
+         #include "NKEvent/NkMouseEvent.h"
+         #include "NKTime/NkTime.h"
+         #include "NKLogger/NkLog.h"
+         #include "NKMath/NKMath.h"
+         #include "NKMath/NkRandom.h"
+         #include "NKMemory/NkAllocator.h"
+
+         #include "NKFont/Embedded/NkFontEmbedded.h"
+
+         #include "NKCanvas/Core/NkContextDesc.h"
+         #include "NKCanvas/Core/NkGraphicsApi.h"
+         #include "NKCanvas/Renderer/Targets/NkRenderWindow.h"
+         #include "NKCanvas/UI/NkGuiCanvasBackend.h"
+
+         #include "NKGui/Core/NkGuiContext.h"
+         #include "NKGui/Core/NkGuiFont.h"
+
+         #include "Gemcrush/NkGem.h"
+         #include "Gemcrush/NkGemBoard.h"
+         #include "Gemcrush/NkGemLevels.h"
+         #include "Gemcrush/NkMatchFinder.h"
+         #include "Gemcrush/Ui/NkGemArt.h"
+         #include "Gemcrush/Ui/NkGemAudio.h"
+         #include "Gemcrush/Ui/NkGemHud.h"
+         #include "Gemcrush/Ui/NkGemScreens.h"
+         #include "Gemcrush/Ui/NkGemTheme.h"
+         donc le main ici contient les include d'autres bibliothèque et celle du projet en question
+         test: int32 RunSelfTest() {
+                 int32 failures = 0;
+                 const float32 cell = 64.f;
+                 const float32 threshold = cell * 0.30f;
+                 const int32 rows = 8, columns = 8;
+
+                 auto makeBoard = [&](NkGemBoard &board) {
+                     board.Fill([&board](int32 row, int32 column) { return PickInitialColor(board, row, column, 6); });
+                     board.SetCellSize(cell);
+                     board.SetOrigin(math::NkVec2f(0.f, 0.f));
+                     board.GetGem(4, 4)->SetColor(NkGemColor::NK_GEM_COLOR_RED);
+                     board.GetGem(4, 5)->SetColor(NkGemColor::NK_GEM_COLOR_BLUE);
+                 };
+                 const math::NkVec2f centre(4.f * cell + cell * 0.5f, 4.f * cell + cell * 0.5f);
+
+                 auto press = [](NkGemBoard &board, const math::NkVec2f &p) {
+                     NkMouseButtonPressEvent e(NkMouseButton::NK_MB_LEFT, static_cast<int32>(p.x), static_cast<int32>(p.y));
+                     board.OnEvent(e);
+                 };
+                 auto move = [](NkGemBoard &board, const math::NkVec2f &p) {
+                     NkMouseMoveEvent e(static_cast<int32>(p.x), static_cast<int32>(p.y), 0, 0, 0, 0);
+                     board.OnEvent(e);
+                 };
+                 auto release = [](NkGemBoard &board, const math::NkVec2f &p) {
+                     NkMouseButtonReleaseEvent e(NkMouseButton::NK_MB_LEFT, static_cast<int32>(p.x), static_cast<int32>(p.y));
+                     board.OnEvent(e);
+                 };
+
+         CE QUE FAIT CE FICHIER, ET RIEN D'AUTRE :
+                      - monte fenêtre, rendu, interface NKGui et audio ;
+                     - tient la MACHINE À ÉTATS des écrans (menu / carte / partie) ;
+                 - tient les RÈGLES DE NIVEAU (coups, chrono, objectifs) ;
+                     - route les entrées : barre de titre, puis HUD, puis plateau ;
+                     - dessine dans l'ordre : fond -> cadre -> gemmes -> HUD.
+                   L'art des gemmes est dans Ui/NkGemArt, la mise en page dans
+                    Ui/NkGemHud, les écrans dans Ui/NkGemScreens, les règles du
+                   plateau dans NkGemBoard, la définition des niveaux dans
+                 NkGemLevels.
+         
+         entetes: ici il contient en fait la declaration des fonctions et avec pour dependance en commun nkmath et nkcore
+         test: aucun dossier test reçu dans le projet
+         ce que je sais: faire des tests hors du fichier texte
+         ve que je ne sais pas : la logique du jeu et la comprehension du jeu
