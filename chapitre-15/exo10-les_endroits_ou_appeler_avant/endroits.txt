@@ -1,0 +1,52 @@
+## exercice10 chap15
+
+###commit du jour 
+commit:` git log -1 --format=%h`
+resultat: 6fb634fcd
+nombre de planche modifié:
+commande:git grep -n "boardDirty = true" -- Applications/NkRef: 19 occurences
+sites: Applications/NkRef/src/NkRef/main.cpp:627:              boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:669:              boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:706:                      boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:739:                      boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1173:                                     boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1244:                                     boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1247:                                     boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1272:                                     boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1333:                     boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1397:                                     boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1431:                                     boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1435:                                     boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1442:                                             boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1444:                                             boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1446:                                             boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1581:                                     boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1649:                                             boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1651:                                             boardDirty = true;
+Applications/NkRef/src/NkRef/main.cpp:1653:                                             boardDirty = true;
+
+avec avant:addImageFromFile — ajout d’image:626
+pasteClipboard — collage:667
+removeSelected — suppression:703
+reorderActive — ordre Z:735
+touche X — miroir horizontal:1240
+touche Y — miroir vertical:1243
+Ctrl+P — Pack:1268
+crochet agent packFrame — Pack:1329
+bouton panneau « Pack (Ctrl+P) »:1427
+bouton panneau « Effacer tous les traits » (ClearStrokes):1431
+case panneau « Miroir X (X) »:1440
+case panneau « Miroir Y (Y) »:1442
+menu contextuel « Pack (Ctrl+P) »:1577
+case menu contextuel « Miroir X (X) »:1647
+case menu contextuel « Miroir Y (Y) »:1649
+
+sans avant: bouton panneau « Annuler le dernier trait » (UndoStroke):1427
+
+Avec un numéro de geste:     relâchement souris après DragItems/ScaleCorner/Rotate/Draw:1169
+curseur panneau « Opacite » de l’image active:1438
+curseur menu contextuel « Opacite :1645
+
+Ce que l’instantané ne couvre pas : board.strokes, modifié aux lignes 1096, 1191, 1426 et 1430.
+MON verdict : LISTES_DIFFERENTES
+La vue (zoom/pan), le theme (darkTheme) et la grille (showGrid) sont enregistres dans le .nkref sans jamais marquer boardDirty et sans etre annulables, tandis que la selection active est copiee par l'instantane sans etre une action annulable ; les deux listes ne coincident donc pas.
