@@ -1,0 +1,108 @@
+exo3: le consommateur absent
+
+commit du jour:6fb634fcd.
+
+lieu ou se graphe se trouve: Kernel/Runtime/NKGraph
+
+endroit ou se trouve le plan: src/NKGraph/NkGraphDocument.h,
+dans NKGraphDocument.h il y a une fonction buildplan qui fabrique un plan d'evaluation(NKEvalplan)
+
+ce que l'entete dit sur le plan:  APLATISSEMENT. Les noeuds d'instance et les noeuds de frontiere
+         DISPARAISSENT du plan : chaque entree pointe directement sur l'etape
+         qui produit sa valeur, meme si la source se trouve trois groupes plus
+         loin. Un plan qui garderait les frontieres obligerait chaque
+         consommateur a refaire ce travail, et a le refaire differemment.
+         
+        ce que NkNodeGraph.h dit de ceux qui l'evaluent:// -----------------------------------------------------------------------------
+        // @File    NkNodeGraph.h
+        // @Brief   Coeur du substrat de graphe de noeuds — modele de donnees PUR.
+        // @Author  Rihen
+        // @License Proprietary - All Rights Reserved (see LICENSE)
+        //
+        // DECISION D'ARCHITECTURE (cf. la roadmap NKGraph)
+        //   UN SEUL systeme de graphe pour tout l'ecosysteme : materiaux, VFX,
+        //   blueprint/scratch, modelisation procedurale, graphes d'animation, futur rig.
+        //   Trois couches, et la separation EST la regle :
+        //     3 — semantique metier : chez chaque consommateur (bibliotheques de noeuds,
+        //         backends d'execution) ;
+        //     2 — edition : le canevas, dans NKEditorKit ;
+        //     1 — CE MODULE : le modele pur.
+        //
+        //   « On unifie l'AUTORAT — modele, serialisation, interface — JAMAIS
+        //   l'EXECUTION. » Les materiaux se COMPILENT vers NkSL a l'edition ; la
+        //   modelisation PRODUIT DES COMMANDES rejouables ; le VFX EVALUE un plan aplati
+        //   par frame. Ces besoins sont incompatibles : le coeur fournit l'ordre
+        //   d'evaluation et les types, chaque domaine fournit ses noeuds et ce qu'il en
+        //   fait.
+        //
+        // GARDE-FOU N°1, ecrit dans la roadmap et tenu ici : AUCUN TYPE METIER dans le
+        //   coeur. Pas de « texture », pas d'« os », pas de « son ». Les types de sockets
+        //   sont des IDENTIFIANTS enregistres par les consommateurs. Un `if (type == …)`
+        //   metier dans ce fichier signerait la mort de l'architecture.
+        //
+        // POURQUOI « NkNodeGraph » ET NON « NkGraph » : `nkentseu::NkGraph<V, Alloc>`
+        //   EXISTE DEJA — c'est le graphe pondere generique de NKContainers (sommets,
+        //   aretes, DFS/BFS, 877 lignes). Deux choses differentes ne peuvent pas porter le
+        //   meme nom dans le meme espace de noms. Ce module-ci est un graphe de NOEUDS a
+        //   SOCKETS TYPES ; le conteneur ne l'est pas et ne doit pas etre detourne.
+        //
+        // EN-TETE PUR, sans cible de build, pour la meme raison que NkShortcutTable :
+        //   le harnais peut le tester sans lier quoi que ce soit. La cible deviendra
+        //   legitime quand un consommateur reel la liera.
+        
+lignes ayant pour inclusion nkdocument.h:Applications/NKEditMeshHarness/src/main.cpp:39:#include "NKGraph/NkGraphDocument.h"
+Engine/Noge/ROADMAP.md:1761:| 7 | **Scripting/Visual scripting** | Scripting C++ natif statique (`NkScriptComponent`/`NkScriptSystem`) = ✅ livré, cycle de vie complet, compilé en dur dans le binaire (**mise à jour 2026-07-24** : `NkScriptComponent.h` désSTLisé — `NkSharedPtr`/`NkMakeScript` NKMemory au lieu de `std::shared_ptr`/`std::function`, la violation zéro-STL de l'audit est corrigée). **Hot-reload C++ natif par DLL : ✅ LIVRÉ ET PROUVÉ (2026-07-24, jalon G2.3)** — `NkScriptBridge.h` n'est plus une spec : `NkScriptBridge.cpp` réel (LoadLibrary/dlopen, shadow copy Windows, hooks NKMemory injectés) + ABI C autonome `NkScriptABI.h`, prouvé par `Applications/NkHotReloadDemo` (16 assertions OK : compteur préservé à travers un reload v1→v2 réel + nouveau comportement actif). Détail : section « Quintette de scripting » pilier 1. Bridges C#(`Scripting/CSharp/NkScriptCSharp.h`, cible Mono/CoreCLR via P/Invoke, `#ifdef NKECS_MONO_AVAILABLE`)/Python(`Scripting/Python/NkScriptPython.h`) = **specs seules**. `ECS/VisualScript/NkBlueprint.h`+`NkBlueprintHotReload.h` = spec seule (696 lignes, STL aussi). Substrat commun visé = **NKGraph** (`Kernel/Runtime/NKGraph/`) — **corrigé le 2026-08-14 : le cœur est LIVRÉ depuis le 31/07**, cette case disait encore « aucun code, seulement `ROADMAP.md`, les 6 briques P1-P6 toutes ❌ ». État réel, mesuré : **1 519 lignes** (`NkNodeGraph.h/.inl`, `NkGraphDocument.h/.inl`, `NkNodeGraphIO.inl` — en-tête pur assumé, pas une spec), **P1 modèle ✅ · P2 évaluation/sous-graphes/plan aplati ✅ · P3 `.nkgraph` + annuler/refaire ✅**, prouvées par 17 cas nommés (tous vérifiés présents dans `Applications/NKEditMeshHarness`). Restent ❌ : **P4** widget canevas (NKEditorKit), **P5/P6** les deux consommateurs. Le cœur est bien **multi-consommateur dès le départ** (matériaux/VFX/Blueprint/procédural/anim graphs, pas un Blueprint gameplay isolé) : le Blueprint de Noge doit s'y brancher, **pas** se réimplémenter. | ✅ scripting C++ natif statique RAS · ✅ **C++ hot-reload DLL FAIT** (2026-07-24, `NkHotReloadDemo` 16 OK/0 FAIL — 1er des 5 piliers livré) · 🗣️ **AMBITION ASSUMÉE** (correction Rihen 2026-07-23, n'est plus hors scope) — cf. section dédiée « 🗣️ Quintette de scripting + script visuel » ci-dessous pour C#/Python/langage from-scratch/visuel |
+Kernel/Runtime/NKGraph/ROADMAP.md:61:| P2 — Évaluation (tri topologique, sous-graphes, plan aplati) | ✅ | tri topologique + **refus du cycle à la connexion** (avec sa raison) ; **sous-graphes** et **plan aplati** dans `NkGraphDocument.h/.inl`. Un sous-graphe est une brique **nommée**, définie une fois et **instanciée** N fois (groupes de nœuds de Blender, graphes repliés d'Unreal) — corriger le groupe corrige les N instances. Après aplatissement, les nœuds d'instance et de frontière **ont disparu** et chaque entrée pointe sur l'étape réelle, même à trois groupes de distance. Récursion directe **et indirecte** refusée en la nommant. |
+Kernel/Runtime/NKGraph/SPECIFICATION_VISUELLE.md:2783:| la portée | `mTypeNames` est un membre d'instance **non statique** ; le document tient `NkVector<NkNodeGraph> mGraphs` → **un registre par graphe** | `NkNodeGraph.h:183`, `NkGraphDocumPS 
+commande utilisé: git grep -n "NkGraphDocument.h"
+
+
+ce sont avec les lignes du dossier Kernel/Runtime/NKGraph. que nous travaillerons avec.
+lignes en question: Applications/NKEditMeshHarness/src/main.cpp:39, Engine/Noge/ROADMAP.md:1761
+appartenance des fichiers:  Applications/NKEditMeshHarness/src/main.cpp:39: c'est un code ici,c'est un banc d'essai  ici il y a bien un nkevalplan  comme paramètre d'une lambda trace. 
+ Engine/Noge/ROADMAP.md:1761: qui enfaite ici une documentation ici il n'emploie aucun plan
+ autres inclusions: #include "NKGraph/NkGraphDocument.h"
+ #include "NKGraph/NkNodeGraph.h"
+ mentions de buildplan:  Applications/NKEditMeshHarness/src/main.cpp:2156:               const NkPlanError e = doc.BuildPlan(plan);
+ Applications/NKEditMeshHarness/src/main.cpp:2207:               const NkPlanError e = doc.BuildPlan(plan);
+ Applications/NKEditMeshHarness/src/main.cpp:2238:               const NkPlanError e1 = dd.BuildPlan(p1);
+ Applications/NKEditMeshHarness/src/main.cpp:2250:               const NkPlanError e2 = di.BuildPlan(p2);
+ Applications/NKEditMeshHarness/src/main.cpp:2260:               const NkPlanError e3 = du.BuildPlan(p3);
+ Applications/NKEditMeshHarness/src/main.cpp:2282:               const NkPlanError e = doc.BuildPlan(plan);
+ Applications/NKEditMeshHarness/src/main.cpp:2330:               doc.BuildPlan(pa);
+ Applications/NKEditMeshHarness/src/main.cpp:2331:               const NkPlanError eb = relu.BuildPlan(pb);
+ Applications/NKEditMeshHarness/src/main.cpp:2395:               const NkPlanError e = doc.BuildPlan(plan);
+ Kernel/Runtime/NKGraph/CATALOGUE_NOEUDS.md:191:| dans le modèle | ❌ **rien** — à construire | ✅ **déjà là en entier** : `NK_NODE_INSTANCE`, `NK_NODE_GROUP_IN/OUT`, `subgraph`, `BuildPlan` |
+ Kernel/Runtime/NKGraph/ROADMAP.md:100:`BuildPlan` valide désormais l'interface de chaque instance avant de la
+ Kernel/Runtime/NKGraph/SPECIFICATION_VISUELLE.md:1189:| **le groupe lui-même** | ✅ **il existe déjà en entier** : `NK_NODE_INSTANCE`, `NK_NODE_GROUP_IN/OUT`, le champ `subgraph`, et `BuildPlan` |
+ Kernel/Runtime/NKGraph/SPECIFICATION_VISUELLE.md:2361:**raison**, comme `Connect` et `BuildPlan` le font déjà (`NkLinkError`,
+ Kernel/Runtime/NKGraph/src/NKGraph/NkGraphDocument.h:26://   directement sur l'etape qui produit sa valeur. C'est ce que rend BuildPlan.
+ Kernel/Runtime/NKGraph/src/NKGraph/NkGraphDocument.h:122:                               NkPlanError BuildPlan(NkEvalPlan &out) const;
+ Kernel/Runtime/NKGraph/src/NKGraph/NkGraphDocument.inl:380:             inline NkPlanError NkGraphDocument::BuildPlan(NkEvalPlan &out) const {
+ Kernel/Runtime/NKGraph/tests/mesure_groupes.cpp:114:        const NkPlanError pe = doc.BuildPlan(plan);
+ Kernel/Runtime/NKGraph/tests/mesure_groupes.cpp:115:        printf("  BuildPlan -> %s ; etapes=%u\n", NkPlanErrorName(pe), plan.Size());
+ Kernel/Runtime/NKGraph/tests/mesure_groupes.cpp:143:        const NkPlanError pe = doc.BuildPlan(plan);
+ Kernel/Runtime/NKGraph/tests/mesure_groupes.cpp:144:        printf("  BuildPlan -> %s ; detail = %s\n", NkPlanErrorName(pe), plan.errorDetail.CStr());
+ Kernel/Runtime/NKGraph/tests/mesure_groupes.cpp:160:        const NkPlanError pe = d2.BuildPlan(plan);
+ commande utilisé: git grep -n -C 2 'BuildPlan'
+ 
+ classification:   Applications/NKEditMeshHarness/src/main.cpp: appel
+  Kernel/Runtime/NKGraph/CATALOGUE_NOEUDS.md: documentation
+  Kernel/Runtime/NKGraph/ROADMAP.md:100: documentation
+  Kernel/Runtime/NKGraph/SPECIFICATION_VISUELLE.md:documentation
+  Kernel/Runtime/NKGraph/src/NKGraph/NkGraphDocument.h:26: commentaires
+  Kernel/Runtime/NKGraph/src/NKGraph/NkGraphDocument.h:122: definition
+  Kernel/Runtime/NKGraph/tests/mesure_groupes.cpp:114: appel
+  kernel/Runtime/NKGraph/tests/mesure_groupes.cpp:143:appel
+  Kernel/Runtime/NKGraph/tests/mesure_groupes.cpp:160:appel
+  Kernel/Runtime/NKGraph/tests/mesure_groupes.cpp:144:texte affiché
+  Kernel/Runtime/NKGraph/tests/mesure_groupes.cpp:115:texte affiché
+  mon verdick: non consommateur car c'est banc d'essai
+      
+     
+    
+    
+   
+   
+  
+  
