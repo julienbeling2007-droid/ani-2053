@@ -1,0 +1,5 @@
+commit :6fb634fcd
+Où cela s'arrête : VALIDATION
+La ligne : Kernel/Runtime/NKGraph/src/NKGraph/NkNodeGraph.inl:<ligne du TypeMismatch>
+Le témoin : Connect resultat->texte = TypeMismatch ; BuildPlan = Ok, etapes=3 ; x=0 vs y=5 — le lien manquant laisse texte libre à 0, alors que l'addition seule donne 5.
+Ce que le projet devra faire : déclarer explicitement les conversions (AllowConversion) ou fournir un mécanisme de conversion implicite numeric→texte ; sans cela, un affichage branché sur une addition est refusé à la validation.

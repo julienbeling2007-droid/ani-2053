@@ -1,0 +1,6 @@
+Connect apres->avant    : Ok
+Connect resultat->texte : TypeMismatch
+BuildPlan : Ok ; etapes=3
+through the graph : x = 0.0000
+the node alone    : y = 5.0000
+apres correction : z = 5.0000
